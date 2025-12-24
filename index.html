@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI 作業批改系統</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .container { max-width: 600px; margin: auto; }
+        .upload-area { border: 2px dashed #ccc; padding: 40px; text-align: center; margin: 20px 0; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 20px; background: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI 作業批改系統</h1>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <p>點擊或拖放上傳作業圖片</p>
+            <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewImage(event)">
+        </div>
+        <div id="imagePreview"></div>
+        <button onclick="gradeHomework()">開始批改</button>
+        <div class="result" id="result" style="display:none">
+            <h3>批改結果</h3>
+            <p>分數: <span id="score"></span>/10</p>
+            <p>評語: <span id="feedback"></span></p>
+        </div>
+    </div>
+
+    <script>
+        async function gradeHomework() {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files[0]) {
+                alert('請先上傳圖片');
+                return;
+            }
+
+            // 轉為 base64
+            const base64 = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result.split(',')[1]);
+                reader.readAsDataURL(fileInput.files[0]);
+            });
+
+            // 顯示載入中
+            document.getElementById('result').innerHTML = '<p>批改中...</p>';
+            document.getElementById('result').style.display = 'block';
+
+            // 使用模擬回應（暫時）
+            setTimeout(() => {
+                document.getElementById('score').textContent = '8';
+                document.getElementById('feedback').textContent = '解答正確，步驟清楚！';
+                document.getElementById('result').innerHTML = `
+                    <h3>批改結果</h3>
+                    <p>分數: 8/10</p>
+                    <p>評語: 解答正確，步驟清楚！</p>
+                    <p>建議: 可以寫得更工整一些</p>
+                `;
+            }, 2000);
+
+            // 真實 API 呼叫（稍後啟用）
+            /*
+            const response = await fetch('YOUR_API_URL', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({image: base64})
+            });
+            const result = await response.json();
+            // 顯示結果...
+            */
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').innerHTML = 
+                    `<img src="${e.target.result}" style="max-width: 300px;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
